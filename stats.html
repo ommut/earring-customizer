@@ -75,7 +75,7 @@ td.t,th.t{padding:5px 8px;font-weight:600;color:var(--txt)}
 
   <details class="more">
     <summary data-i="top">人気の組み合わせ TOP20</summary>
-    <div class="tabs" id="rtabs" style="padding:0 10px"><button data-r="all" class="on" data-i="rAll">全期間</button><button data-r="7" data-i="r7">直近7日</button></div>
+    <div class="tabs" id="rtabs" style="padding:0 10px"><button data-r="7" class="on" data-i="r7">直近7日</button><button data-r="all" data-i="rAll">全期間</button></div>
     <div class="note" id="rnote"></div>
     <div class="grid2">
       <div><h3 data-i="rkE">コロピ</h3><div class="rank" id="rE"></div></div>
@@ -159,7 +159,7 @@ function daily(){
   el.innerHTML=rows.map(x=>'<div class="col"><span class="n">'+((x.e+x.r)||'')+'</span><div class="stk"><div style="height:'+(H*x.e/max)+'px;background:var(--acc)"></div><div style="height:'+(H*x.r/max)+'px;background:var(--ring)"></div></div><span class="d">'+Number(x.d.slice(8))+'</span></div>').join('');
 }
 
-let RMODE='all',DAILY=[{},{}];
+let RMODE='7',DAILY=[{},{}];
 function last7(daily){
   const today=new Date(Date.now()+9*3600e3),days=[];
   for(let i=0;i<7;i++){const d=new Date(today);d.setUTCDate(d.getUTCDate()-i);days.push(d.toISOString().slice(0,10));}
