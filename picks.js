@@ -76,7 +76,10 @@
 
   function scrollToPreview(){
     const el = document.querySelector('.prev-sec') || document.querySelector('.prev') || document.querySelector('canvas');
-    if (el) window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - 12, behavior: 'smooth'});
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top >= 0 && r.top < window.innerHeight * 0.5) return;   // already in view (e.g. the laptop layout)
+    window.scrollTo({top: r.top + window.scrollY - 12, behavior: 'smooth'});
   }
 
   function apply(item){
