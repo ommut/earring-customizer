@@ -85,7 +85,7 @@ header p{color:var(--txt2);font-size:.78rem;letter-spacing:.02em}
 <div class="action-btns"><button class="action-btn random-btn" onclick="randomize()">random</button><button class="action-btn share-btn" onclick="share()">📷 Share</button></div><button class="save-btn" onclick="ideaSaveR()">+ Save to idea list</button><a class="xlink" href="index-earring-en.html">Design earrings too ›</a></div>
 <div class="rsec hidden" id="rSec"><h2>Popular Combinations</h2><div id="rCnt"><div class="remp">Loading...</div></div></div>
 <div class="vcnt" id="vCnt"></div></div>
-<script src="idea.js"></script><script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="idea.js"></script><script src="picks.js"></script><script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script>
 // Texts that differ between the Japanese and English page
 const TXT={small:'S',large:'L',premiumSum:n=>'PREMIUM × '+n,noData:'No data yet',times:' views',total:n=>n+' combinations created so far'};
@@ -303,6 +303,7 @@ function loadRanking(){
   }).catch(()=>{});   // no permission for this path yet: the section simply stays hidden
 }
 function renderRanking(list){
+  if(window.PICKS_ON)return;   // picks.js shows the new section
   const box=document.getElementById('rCnt');
   document.getElementById('rSec').classList.remove('hidden');
   box.innerHTML='';

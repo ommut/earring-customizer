@@ -85,7 +85,7 @@ header p{color:var(--txt2);font-size:.78rem;letter-spacing:.02em}
 <div class="action-btns"><button class="action-btn random-btn" onclick="randomize()">ランダム</button><button class="action-btn share-btn" onclick="share()">📷 シェア</button></div><button class="save-btn" onclick="ideaSaveR()">＋ アイデアリストに保存</button><a class="xlink" href="index-earring.html">コロピ（コロンピアス）も作る ›</a></div>
 <div class="rsec hidden" id="rSec"><h2>人気の組み合わせ</h2><div id="rCnt"><div class="remp">読み込み中...</div></div></div>
 <div class="vcnt" id="vCnt"></div></div>
-<script src="idea.js"></script><script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="idea.js"></script><script src="picks.js"></script><script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script>
 // Texts that differ between the Japanese and English page
 const TXT={small:'小',large:'大',premiumSum:n=>'PREMIUM '+n+'ヶ所',noData:'まだデータがありません',times:' 回',total:n=>'これまでに '+n+' 回 組み合わせが作られました'};
@@ -303,6 +303,7 @@ function loadRanking(){
   }).catch(()=>{});   // no permission for this path yet: the section simply stays hidden
 }
 function renderRanking(list){
+  if(window.PICKS_ON)return;   // picks.js shows the new section
   const box=document.getElementById('rCnt');
   document.getElementById('rSec').classList.remove('hidden');
   box.innerHTML='';
