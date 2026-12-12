@@ -265,10 +265,11 @@ fetch('config.json').then(r=>r.json()).then(cfg=>{
   const read=p=>db.ref(p).once('value').then(s=>s.val()).catch(e=>{console.warn('[stats] cannot read',p,e&&e.message);return null;});
   const keys=['earringVisits','ringVisits','earringDesigns','hourly','taps','source'];
   return Promise.all([...keys.map(k=>read('stats/'+k)),read('pairs'),read('ringPairs'),read('pairsDaily'),read('ringPairsDaily')]).then(v=>{
-    DAILY=[v[6]||{},v[7]||{}];
+    const n=keys.length;   // v = [...stats keys, pairs, ringPairs, pairsDaily, ringPairsDaily]
+    DAILY=[v[n+2]||{},v[n+3]||{}];
     const st={};keys.forEach((k,i)=>{if(v[i]!==null)st[k]=v[i];});
-    if(v.slice(0,6).every(x=>x===null))throw new Error('nothing readable');
-    return [st,v[4]||{},v[5]||{}];
+    if(v.slice(0,n+2).every(x=>x===null))throw new Error('nothing readable');
+    return [st,v[n]||{},v[n+1]||{}];
   });
 }).then(([st,pairs,ringPairs])=>{
   hourly=st.hourly||{};TAPS=st.taps||{};SRC=st.source||{};STATE=[st,pairs,ringPairs];initRMode();taps();sources();
