@@ -88,6 +88,11 @@ td.t,th.t{padding:5px 8px;font-weight:600;color:var(--txt)}
   </details>
 
   <details class="more">
+    <summary data-i="srcH">訪問元（Instagram／その他）</summary>
+    <div class="inner"><div class="scroll"><table class="taps" id="src"></table></div></div>
+  </details>
+
+  <details class="more">
     <summary data-i="tapsH">おすすめ・人気のタップ数</summary>
     <div class="inner"><div class="scroll"><table class="taps" id="taps"></table></div></div>
   </details>
@@ -105,7 +110,7 @@ td.t,th.t{padding:5px 8px;font-weight:600;color:var(--txt)}
 <script>
 // Read-only summary of the customizer counters in Firebase. Not linked from any page.
 const RING_SEED=100;   // ringVisits was started from 100 by hand
-const T={"title": {"ja": "muta clay 統計", "en": "muta clay stats"}, "loading": {"ja": "読み込み中…", "en": "Loading…"}, "cEV": {"ja": "コロピ 訪問", "en": "Earring visits"}, "cRV": {"ja": "コロリン 訪問", "en": "Ring visits"}, "cED": {"ja": "コロピ 組み合わせ<br>（ページ表示の数）", "en": "Earring combinations<br>(number shown on page)"}, "cRD": {"ja": "コロリン 組み合わせ<br>（ページ表示の数）", "en": "Ring combinations<br>(number shown on page)"}, "hDaily": {"ja": "日別の訪問（直近30日）", "en": "Visits per day (last 30 days)"}, "lgE": {"ja": "コロピ", "en": "Earrings"}, "lgR": {"ja": "コロリン", "en": "Ring"}, "hHour": {"ja": "時間帯別の訪問（日本時間・直近7日）", "en": "Visits per hour (Japan time, last 7 days)"}, "tAll": {"ja": "両方", "en": "Both"}, "tE": {"ja": "コロピ", "en": "Earrings"}, "tR": {"ja": "コロリン", "en": "Ring"}, "hWd": {"ja": "曜日別の訪問", "en": "Visits per weekday"}, "top": {"ja": "人気の組み合わせ TOP20", "en": "Popular combinations TOP20"}, "rkE": {"ja": "コロピ", "en": "Earrings"}, "rkR": {"ja": "コロリン", "en": "Ring"}, "rAll": {"ja": "全期間", "en": "All time"}, "r7": {"ja": "週間", "en": "Weekly"}, "r30": {"ja": "月間", "en": "Monthly"}, "tapsH": {"ja": "おすすめ・人気のタップ数", "en": "Taps on picks / popular"}, "admH": {"ja": "おすすめ設定（管理）", "en": "Picks settings (admin)"}};
+const T={"title": {"ja": "muta clay 統計", "en": "muta clay stats"}, "loading": {"ja": "読み込み中…", "en": "Loading…"}, "cEV": {"ja": "コロピ 訪問", "en": "Earring visits"}, "cRV": {"ja": "コロリン 訪問", "en": "Ring visits"}, "cED": {"ja": "コロピ 組み合わせ<br>（ページ表示の数）", "en": "Earring combinations<br>(number shown on page)"}, "cRD": {"ja": "コロリン 組み合わせ<br>（ページ表示の数）", "en": "Ring combinations<br>(number shown on page)"}, "hDaily": {"ja": "日別の訪問（直近30日）", "en": "Visits per day (last 30 days)"}, "lgE": {"ja": "コロピ", "en": "Earrings"}, "lgR": {"ja": "コロリン", "en": "Ring"}, "hHour": {"ja": "時間帯別の訪問（日本時間・直近7日）", "en": "Visits per hour (Japan time, last 7 days)"}, "tAll": {"ja": "両方", "en": "Both"}, "tE": {"ja": "コロピ", "en": "Earrings"}, "tR": {"ja": "コロリン", "en": "Ring"}, "hWd": {"ja": "曜日別の訪問", "en": "Visits per weekday"}, "top": {"ja": "人気の組み合わせ TOP20", "en": "Popular combinations TOP20"}, "rkE": {"ja": "コロピ", "en": "Earrings"}, "rkR": {"ja": "コロリン", "en": "Ring"}, "rAll": {"ja": "全期間", "en": "All time"}, "r7": {"ja": "週間", "en": "Weekly"}, "r30": {"ja": "月間", "en": "Monthly"}, "tapsH": {"ja": "おすすめ・人気のタップ数", "en": "Taps on picks / popular"}, "srcH": {"ja": "訪問元（Instagram／その他）", "en": "Where visits come from (Instagram / other)"}, "admH": {"ja": "おすすめ設定（管理）", "en": "Picks settings (admin)"}};
 const WDS={ja:['日','月','火','水','木','金','土'],en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']};
 const M={ja:{noData:'まだデータがありません',today:'今日',since:d=>d+' からの記録',few:'直近7日のデータが20件以下のため表示しません',real:n=>'（実数 約'+n+'）',hour:'時',total:'計',small:'小',big:'大',upd:t=>'更新：'+t+'（ページを再読み込みで最新）',err:'読み込めませんでした。通信環境をご確認のうえ、再読み込みしてください。'},
          en:{noData:'No data yet',today:'today',since:d=>'Recorded since '+d,few:'20 or fewer picks in the last 7 days — not shown',real:n=>'(real ≈ '+n+')',hour:'Hour',total:'Total',small:'S',big:'L',upd:t=>'Updated: '+t+' (reload for latest)',err:'Could not load. Check your connection and reload.'}};
@@ -176,7 +181,17 @@ function daily(){
   el.innerHTML=rows.map(x=>'<div class="col"><span class="n">'+((x.e+x.r)||'')+'</span><div class="stk"><div style="height:'+(H*x.e/max)+'px;background:var(--acc)"></div><div style="height:'+(H*x.r/max)+'px;background:var(--ring)"></div></div><span class="d">'+Number(x.d.slice(8))+'</span></div>').join('');
 }
 
-let RMODE='7',DAILY=[{},{}],TAPS={};
+let RMODE='7',DAILY=[{},{}],TAPS={},SRC={};
+function sources(){
+  // stats/source/<earring|ring>/<instagram|other>/<date>: n  (recorded from 2026-12-12)
+  const lbl=LANG==='ja'?{earring:'コロピ',ring:'コロリン',instagram:'Instagram',other:'その他',d7:'7日',d30:'30日',all:'全期間'}:{earring:'Earrings',ring:'Ring',instagram:'Instagram',other:'Other',d7:'7 days',d30:'30 days',all:'All'};
+  const since=n=>new Date(Date.now()+9*3600e3-(n-1)*864e5).toISOString().slice(0,10);
+  const sum=(o,n)=>Object.entries(o||{}).reduce((a,[d,v])=>a+((!n||d>=since(n))?(Number(v)||0):0),0);
+  const cell=(p,k,n)=>{const ig=sum((SRC[p]||{}).instagram,n),ot=sum((SRC[p]||{}).other,n),v=k==='instagram'?ig:ot,t=ig+ot;return v+(t?' <span style="color:var(--txt3)">('+Math.round(100*v/t)+'%)</span>':'');};
+  let h='<tr><th></th><th>'+lbl.d7+'</th><th>'+lbl.d30+'</th><th>'+lbl.all+'</th></tr>';
+  ['earring','ring'].forEach(p=>['instagram','other'].forEach(k=>{h+='<tr><td>'+lbl[p]+' · '+lbl[k]+'</td><td>'+cell(p,k,7)+'</td><td>'+cell(p,k,30)+'</td><td>'+cell(p,k,0)+'</td></tr>';}));
+  $('src').innerHTML=h;
+}
 function taps(){
   // stats/taps/<earring|ring>/<osusume|ninki>/<date>: n
   const lbl=LANG==='ja'?{earring:'コロピ',ring:'コロリン',osusume:'おすすめ',ninki:'人気',d7:'7日',d30:'30日',all:'全期間'}:{earring:'Earrings',ring:'Ring',osusume:'Picks',ninki:'Popular',d7:'7 days',d30:'30 days',all:'All'};
@@ -230,7 +245,7 @@ function applyLang(){
   WD=WDS[LANG];L=M[LANG];document.documentElement.lang=LANG;
   document.querySelectorAll('[data-i]').forEach(el=>{const t=T[el.dataset.i];if(t&&!(el.id==='upd'&&STATE))el.innerHTML=t[LANG];});
   document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
-  if(STATE){const [st,pairs,ringPairs]=STATE;cards(st,pairs,ringPairs);daily();heatmap();weekdays();ranks();taps();
+  if(STATE){const [st,pairs,ringPairs]=STATE;cards(st,pairs,ringPairs);daily();heatmap();weekdays();ranks();taps();sources();
     $('upd').textContent=L.upd(LOADED.toLocaleString(LANG==='ja'?'ja-JP':'en-GB',{timeZone:'Asia/Tokyo'}));}
 }
 document.querySelector('.lang').onclick=e=>{const b=e.target.closest('button');if(!b)return;LANG=b.dataset.l;try{localStorage.setItem('statsLang',LANG);}catch(x){}applyLang();};
@@ -248,7 +263,7 @@ fetch('config.json').then(r=>r.json()).then(cfg=>{
   firebase.initializeApp({apiKey:C.firebaseConfig.apiKey,authDomain:C.firebaseConfig.projectId+'.firebaseapp.com',projectId:C.firebaseConfig.projectId,databaseURL:C.firebaseConfig.databaseUrl});
   const db=firebase.database();
   const read=p=>db.ref(p).once('value').then(s=>s.val()).catch(e=>{console.warn('[stats] cannot read',p,e&&e.message);return null;});
-  const keys=['earringVisits','ringVisits','earringDesigns','hourly','taps'];
+  const keys=['earringVisits','ringVisits','earringDesigns','hourly','taps','source'];
   return Promise.all([...keys.map(k=>read('stats/'+k)),read('pairs'),read('ringPairs'),read('pairsDaily'),read('ringPairsDaily')]).then(v=>{
     DAILY=[v[6]||{},v[7]||{}];
     const st={};keys.forEach((k,i)=>{if(v[i]!==null)st[k]=v[i];});
@@ -256,7 +271,7 @@ fetch('config.json').then(r=>r.json()).then(cfg=>{
     return [st,v[4]||{},v[5]||{}];
   });
 }).then(([st,pairs,ringPairs])=>{
-  hourly=st.hourly||{};TAPS=st.taps||{};STATE=[st,pairs,ringPairs];initRMode();taps();
+  hourly=st.hourly||{};TAPS=st.taps||{};SRC=st.source||{};STATE=[st,pairs,ringPairs];initRMode();taps();sources();
   cards(st,pairs,ringPairs);daily();heatmap();weekdays();ranks();
   LOADED=new Date();STATE=[st,pairs,ringPairs];$('upd').textContent=L.upd(LOADED.toLocaleString(LANG==='ja'?'ja-JP':'en-GB',{timeZone:'Asia/Tokyo'}));
 }).catch(e=>{
