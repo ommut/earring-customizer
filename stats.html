@@ -266,11 +266,12 @@ fetch('config.json').then(r=>r.json()).then(cfg=>{
 </script>
 <script>
 // Admin: Hiromi picks the おすすめ combinations and can switch the new section off (back to the old ranking).
-// Writing needs a Firebase sign-in (email + password); the database rules only accept the listed accounts.
+// Writing needs a Firebase sign-in: username + password (the username becomes <name>@mutaclay.app in Firebase);
+// the database rules only accept the listed accounts.
 (function(){
-  const A={ja:{email:'メール',pw:'パスワード',login:'ログイン',logout:'ログアウト',fail:'ログインできませんでした',sw:'新しい「おすすめ／人気」表示',on:'ON',off:'OFF（以前の表示）',
+  const A={ja:{email:'ユーザー名',pw:'パスワード',login:'ログイン',logout:'ログアウト',fail:'ログインできませんでした',sw:'新しい「おすすめ／人気」表示',on:'ON',off:'OFF（以前の表示）',
       ear:'コロピ（左：小A＋大C ／ 右：小B＋大D）',ring:'コロリン（小・大）',note:'ひとこと（任意）',save:'保存',saved:'保存しました',saveFail:'保存できませんでした（権限を確認してください）',swSaved:'切り替えました',loading:'読み込み中…',s:'小',l:'大'},
-           en:{email:'Email',pw:'Password',login:'Sign in',logout:'Sign out',fail:'Could not sign in',sw:'New "Picks / Popular" section',on:'ON',off:'OFF (old ranking)',
+           en:{email:'Username',pw:'Password',login:'Sign in',logout:'Sign out',fail:'Could not sign in',sw:'New "Picks / Popular" section',on:'ON',off:'OFF (old ranking)',
       ear:'Earrings (left: small A + big C / right: small B + big D)',ring:'Ring (small / big)',note:'Short note (optional)',save:'Save',saved:'Saved',saveFail:'Could not save (check permissions)',swSaved:'Switched',loading:'Loading…',s:'small',l:'big'}};
   const N=5;
   let pres={earring:[],ring:[]},on=true,user=null;
@@ -289,7 +290,7 @@ fetch('config.json').then(r=>r.json()).then(cfg=>{
       '<span class="pv">'+pv([p.S,p.L],[14,20])+'</span><input data-k="note" placeholder="'+t('note')+'" value="'+(p.note||'').replace(/"/g,'&quot;')+'"></div>';}
   function render(msg){
     const b=document.getElementById('admBody');if(!b)return;
-    if(!user){b.innerHTML='<div class="adm-f"><input id="aE" type="email" autocomplete="username" placeholder="'+t('email')+'"><input id="aP" type="password" autocomplete="current-password" placeholder="'+t('pw')+'"><button class="btn" id="aLogin">'+t('login')+'</button></div><div class="adm-msg" id="aMsg">'+(msg||'')+'</div>';return;}
+    if(!user){b.innerHTML='<div class="adm-f"><input id="aE" type="text" autocapitalize="none" autocorrect="off" autocomplete="username" placeholder="'+t('email')+'"><input id="aP" type="password" autocomplete="current-password" placeholder="'+t('pw')+'"><button class="btn" id="aLogin">'+t('login')+'</button></div><div class="adm-msg" id="aMsg">'+(msg||'')+'</div>';return;}
     b.innerHTML='<div class="adm"><label class="adm-sw"><span>'+t('sw')+'</span><select id="aOn"><option value="1"'+(on?' selected':'')+'>'+t('on')+'</option><option value="0"'+(!on?' selected':'')+'>'+t('off')+'</option></select></label>'+
       '<h4>'+t('ear')+'</h4>'+hdr(['A '+t('s'),'C '+t('l'),'B '+t('s'),'D '+t('l')])+Array.from({length:N},(_,i)=>rowE(i)).join('')+
       '<h4>'+t('ring')+'</h4>'+hdr([t('s'),t('l')])+Array.from({length:N},(_,i)=>rowR(i)).join('')+
@@ -306,7 +307,7 @@ fetch('config.json').then(r=>r.json()).then(cfg=>{
       .then(([e,r,o])=>{pres.earring=Array.isArray(e)?e:Object.values(e||{});pres.ring=Array.isArray(r)?r:Object.values(r||{});on=o!==false;render();});
   }
   document.addEventListener('click',e=>{
-    if(e.target.id==='aLogin'){const em=document.getElementById('aE').value.trim(),pw=document.getElementById('aP').value;
+    if(e.target.id==='aLogin'){const un=document.getElementById('aE').value.trim().toLowerCase(),em=un.includes('@')?un:un+'@mutaclay.app',pw=document.getElementById('aP').value;
       firebase.auth().signInWithEmailAndPassword(em,pw).catch(()=>render(t('fail')));}
     if(e.target.id==='aOut')firebase.auth().signOut();
     if(e.target.id==='aSave'){const c=collect();
